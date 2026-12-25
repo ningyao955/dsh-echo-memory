@@ -74,6 +74,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "npm run build && tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js",
     "mcp": "node dist/mcp/cli.js",
+    "mcp:http": "node dist/mcp/cli.js --http",
     "lab": "node dist/lab/deepseek-cli.js",
     "lab:mock": "node dist/lab/deepseek-cli.js --mock"
   },

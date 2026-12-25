@@ -93,6 +93,27 @@ dsh plugin add /path/to/dsh-echo-memory
 
 ---
 
+### 5. 接入豆包电脑版 / 任意 HTTP MCP 客户端（Streamable HTTP 模式）
+
+豆包桌面版（工作 / 本地电脑模式下的 **技能·连接器 → 新建自定义连接器**）使用 **Streamable HTTP MCP** 协议。一键启动本机 HTTP MCP 服务（与 DSH / stdio MCP 共用同一份 `~/.echo-memory`）：
+
+```powershell
+# 本地无鉴权启动（仅监听 127.0.0.1:3789）
+npm run mcp:http
+
+# 推荐：带 Bearer Token 鉴权启动
+node dist/mcp/cli.js --http --port 3789 --client doubao --token "你自定义的密钥"
+```
+
+启动后即可获得：
+* **MCP 地址**：`http://127.0.0.1:3789/mcp`
+* **健康检查**：`http://127.0.0.1:3789/health`
+* **自定义请求头**（如设置了 `--token`）：`Authorization: Bearer 你自定义的密钥`（也兼容 `X-API-Key`）
+
+> 如豆包连接器要求公网 HTTPS 地址，可用 `cloudflared tunnel --url http://127.0.0.1:3789` 映射为临时 `https://xxx.trycloudflare.com/mcp`（**公网暴露时请务必加上 `--token` 鉴权**）。
+
+---
+
 ## 提供的工具与资源
 
 | 名称 | 类型 | 说明 |

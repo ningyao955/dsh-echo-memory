@@ -592,3 +592,10 @@ export class EchoMemoryMcpServer {
     });
   }
 }
+
+export {
+  createHttpMcpHandler,
+  startHttpMcpServer,
+  type HttpMcpOptions,
+  type RunningHttpMcpServer,
+} from './http.ts';
