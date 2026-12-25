@@ -1,0 +1,12 @@
+- insert:
+    - id: echo-memory
+      name: 'dsh-echo-memory/dsh'
+      config:
+        autoInject: true
+        autoExtract: true
+        maxInjectMemories: 6
+        maxInjectChars: 2400
+        maxPinnedChars: 1200
+        minScore: 0.18
+        extractTimeoutMs: 30000
+        extractMaxOutputTokens: 900
