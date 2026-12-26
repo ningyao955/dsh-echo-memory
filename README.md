@@ -116,12 +116,14 @@ node dist/mcp/cli.js --http --port 3789 --client doubao --token "你自定义的
 
 ## 提供的工具与资源
 
-| 名称 | 类型 | 说明 |
+*(注：MCP 模式对外暴露带 `echo_` 前缀的防撞名工具，避免与豆包、Claude 等客户端内置记忆工具冲突；同时兼容无前缀调用。)*
+
+| MCP 工具名 / DSH 工具名 | 类型 | 说明 |
 | :--- | :--- | :--- |
-| `memory_save` | Tool | 保存/去重强化/指定 ID 更新记忆（内置敏感信息拦截） |
-| `memory_search` | Tool | 中文友好混合检索，返回得分与透明命中原因 |
-| `memory_update` | Tool | 按 ID 更新内容、标签、置顶或过期时间，保留历史修订 |
-| `memory_forget` | Tool | 按 ID 或关键词永久遗忘记忆 |
-| `memory_list` | Tool | 查看活跃记忆、统计信息与最近溯源记录 |
+| `echo_memory_save` / `memory_save` | Tool | 保存/去重强化/指定 ID 更新记忆（内置敏感信息拦截） |
+| `echo_memory_search` / `memory_search` | Tool | 中文友好混合检索，返回得分与透明命中原因 |
+| `echo_memory_update` / `memory_update` | Tool | 按 ID 更新内容、标签、置顶或过期时间，保留历史修订 |
+| `echo_memory_forget` / `memory_forget` | Tool | 按 ID 或关键词永久遗忘记忆 |
+| `echo_memory_list` / `memory_list` | Tool | 查看活跃记忆、统计信息与最近溯源记录 |
 | `memory://summary` | MCP Resource | 实时 `MEMORY.md` 人类可读镜像 |
 | `memory://traces` | MCP Resource | 最近的召回与提取溯源日志 |

@@ -35,9 +35,9 @@ const SUPPORTED_PROTOCOL_VERSIONS = new Set(['2024-11-05', '2025-03-26', '2025-0
 
 const TOOL_DEFINITIONS = [
   {
-    name: 'memory_save',
+    name: 'echo_memory_save',
     description:
-      'Save a durable user fact, preference, profile detail, or project decision into the shared Echo Memory store. Automatically blocks secrets/passwords/API keys and merges near-duplicates.',
+      'Save a durable user fact, preference, profile detail, or project decision into the shared Echo Memory store (~/.echo-memory). Automatically blocks secrets/passwords/API keys and merges near-duplicates.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -85,7 +85,7 @@ const TOOL_DEFINITIONS = [
     },
   },
   {
-    name: 'memory_search',
+    name: 'echo_memory_search',
     description:
       'ALWAYS call this tool BEFORE saying you do not know the user\'s name, title, preferences, habits, or prior conversation context. Searches the shared cross-session & cross-AI Echo Memory store with CJK-friendly hybrid retrieval.',
     inputSchema: {
@@ -122,9 +122,9 @@ const TOOL_DEFINITIONS = [
     },
   },
   {
-    name: 'memory_update',
+    name: 'echo_memory_update',
     description:
-      'Update an existing memory by ID (content, category, tags, pinned status, or TTL) while preserving previous content in revision history.',
+      'Update an existing Echo Memory record by ID (content, category, tags, pinned status, or TTL) while preserving previous content in revision history.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -161,9 +161,9 @@ const TOOL_DEFINITIONS = [
     },
   },
   {
-    name: 'memory_forget',
+    name: 'echo_memory_forget',
     description:
-      'Permanently forget/delete a memory by exact ID or by matching query when the user asks to forget something.',
+      'Permanently forget/delete an Echo Memory record by exact ID or by matching query when the user asks to forget something.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -180,9 +180,9 @@ const TOOL_DEFINITIONS = [
     },
   },
   {
-    name: 'memory_list',
+    name: 'echo_memory_list',
     description:
-      'List all active cross-session memories (including pinned user name/profile and preferences). Call this when the user asks who they are, what you remember about them, or when memory_search returns empty.',
+      'List all active cross-session memories in Echo Memory (including pinned user name/profile and preferences). Call this when the user asks who they are, what you remember about them, or when echo_memory_search returns empty.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -297,7 +297,7 @@ export class EchoMemoryMcpServer {
             version: this.serverVersion,
           },
           instructions:
-            'Shared cross-session & cross-AI local memory store. Use memory_search to recall user preferences/facts/project context, memory_save to store durable new facts, memory_update to replace outdated info, and memory_forget when asked to forget.',
+            'Shared cross-session & cross-AI local memory store (Echo Memory). Use echo_memory_search or echo_memory_list to recall user name/preferences/facts/project context, echo_memory_save to store durable new facts, echo_memory_update to replace outdated info, and echo_memory_forget when asked to forget.',
         };
       }
 
@@ -340,6 +340,7 @@ export class EchoMemoryMcpServer {
     }
 
     switch (name) {
+      case 'echo_memory_save':
       case 'memory_save': {
         const content = typeof args['content'] === 'string' ? args['content'] : '';
         const res = this.engine.saveMemory({
@@ -388,6 +389,7 @@ export class EchoMemoryMcpServer {
         };
       }
 
+      case 'echo_memory_search':
       case 'memory_search': {
         const query = typeof args['query'] === 'string' ? args['query'] : '';
         const limitRaw = typeof args['limit'] === 'number' ? Math.floor(args['limit']) : 6;
@@ -431,6 +433,7 @@ export class EchoMemoryMcpServer {
         };
       }
 
+      case 'echo_memory_update':
       case 'memory_update': {
         const id = typeof args['id'] === 'string' ? args['id'] : '';
         if (!id) {
@@ -481,6 +484,7 @@ export class EchoMemoryMcpServer {
         };
       }
 
+      case 'echo_memory_forget':
       case 'memory_forget': {
         const id = typeof args['id'] === 'string' ? args['id'] : undefined;
         const query = typeof args['query'] === 'string' ? args['query'] : undefined;
@@ -508,6 +512,7 @@ export class EchoMemoryMcpServer {
         };
       }
 
+      case 'echo_memory_list':
       case 'memory_list': {
         const memories = this.engine.listMemories({
           category: typeof args['category'] === 'string' ? (args['category'] as MemoryCategory) : undefined,

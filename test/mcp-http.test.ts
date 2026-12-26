@@ -83,7 +83,7 @@ describe('EchoMemory Streamable HTTP MCP Server (Doubao & HTTP Clients)', () => 
         id: 2,
         method: 'tools/call',
         params: {
-          name: 'memory_save',
+          name: 'echo_memory_save',
           arguments: {
             content: '用户称呼：神君殿下，同时使用 DSH 和豆包电脑版',
             category: 'profile',
@@ -111,7 +111,7 @@ describe('EchoMemory Streamable HTTP MCP Server (Doubao & HTTP Clients)', () => 
         jsonrpc: '2.0',
         id: 3,
         method: 'tools/call',
-        params: { name: 'memory_search', arguments: { query: '我叫什么名字' } },
+        params: { name: 'echo_memory_search', arguments: { query: '我叫什么名字' } },
       }),
     });
     assert.equal(sseRes.status, 200);

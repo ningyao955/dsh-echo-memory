@@ -65,11 +65,17 @@ describe('EchoMemory MCP Server (Real Stdio Subprocess)', () => {
       // 2. List tools
       const tools = await call('tools/list');
       const names = tools.result.tools.map((t: { name: string }) => t.name);
-      assert.deepEqual(names, ['memory_save', 'memory_search', 'memory_update', 'memory_forget', 'memory_list']);
+      assert.deepEqual(names, [
+        'echo_memory_save',
+        'echo_memory_search',
+        'echo_memory_update',
+        'echo_memory_forget',
+        'echo_memory_list',
+      ]);
 
       // 3. Save a memory via MCP
       const saved = await call('tools/call', {
-        name: 'memory_save',
+        name: 'echo_memory_save',
         arguments: {
           content: '用户称呼：神君殿下，正在用 DeepSeek Harness 测试跨 AI 共享记忆',
           category: 'profile',
@@ -85,7 +91,7 @@ describe('EchoMemory MCP Server (Real Stdio Subprocess)', () => {
 
       // 4. Secret guard blocks sensitive content via MCP
       const blocked = await call('tools/call', {
-        name: 'memory_save',
+        name: 'echo_memory_save',
         arguments: { content: 'API key: sk-1234567890abcdef1234567890' },
       });
       assert.equal(blocked.result.isError, true);
@@ -102,7 +108,7 @@ describe('EchoMemory MCP Server (Real Stdio Subprocess)', () => {
 
       // 7. Forget via MCP
       const forgot = await call('tools/call', {
-        name: 'memory_forget',
+        name: 'echo_memory_forget',
         arguments: { id: memId },
       });
       const forgotPayload = JSON.parse(forgot.result.content[0].text);
