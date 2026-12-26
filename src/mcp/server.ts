@@ -87,7 +87,7 @@ const TOOL_DEFINITIONS = [
   {
     name: 'memory_search',
     description:
-      'Search cross-session & cross-AI memories using CJK-friendly hybrid retrieval. Returns matched records with relevance scores and transparent hit reasons.',
+      'ALWAYS call this tool BEFORE saying you do not know the user\'s name, title, preferences, habits, or prior conversation context. Searches the shared cross-session & cross-AI Echo Memory store with CJK-friendly hybrid retrieval.',
     inputSchema: {
       type: 'object',
       properties: {
@@ -182,7 +182,7 @@ const TOOL_DEFINITIONS = [
   {
     name: 'memory_list',
     description:
-      'List active cross-session memories, stats, and optional recent recall/extraction traces for full transparency.',
+      'List all active cross-session memories (including pinned user name/profile and preferences). Call this when the user asks who they are, what you remember about them, or when memory_search returns empty.',
     inputSchema: {
       type: 'object',
       properties: {

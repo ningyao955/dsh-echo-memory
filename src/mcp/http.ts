@@ -8,6 +8,8 @@ export interface HttpMcpOptions extends EchoMemoryMcpOptions {
   path?: string;
   token?: string;
   maxBodyBytes?: number;
+  /** Log incoming MCP requests to stderr for live debugging (default true when started via CLI). */
+  logRequests?: boolean;
 }
 
 export interface RunningHttpMcpServer {
@@ -86,12 +88,19 @@ function wantsSseOnly(req: IncomingMessage): boolean {
  */
 export function createHttpMcpHandler(
   mcp: EchoMemoryMcpServer,
-  options: { path?: string; token?: string; maxBodyBytes?: number } = {},
+  options: { path?: string; token?: string; maxBodyBytes?: number; logRequests?: boolean } = {},
 ): (req: IncomingMessage, res: ServerResponse) => Promise<void> {
   const mcpPath = options.path ?? '/mcp';
   const expectedToken = options.token?.trim() || undefined;
   const maxBodyBytes = options.maxBodyBytes ?? DEFAULT_MAX_BODY_BYTES;
+  const logRequests = options.logRequests ?? false;
   const activeSessions = new Set<string>();
+
+  const log = (msg: string): void => {
+    if (!logRequests) return;
+    const ts = new Date().toLocaleTimeString('zh-CN', { hour12: false });
+    process.stderr.write(`[${ts}] ${msg}\n`);
+  };
 
   return async (req: IncomingMessage, res: ServerResponse): Promise<void> => {
     setCommonHeaders(res);
@@ -193,11 +202,18 @@ export function createHttpMcpHandler(
 
     const requests = Array.isArray(payload) ? payload : [payload];
     const responses: unknown[] = [];
+    const summaries: string[] = [];
     let isInitialize = false;
 
     for (const item of requests) {
-      if (item && typeof item === 'object' && (item as { method?: unknown }).method === 'initialize') {
-        isInitialize = true;
+      if (item && typeof item === 'object') {
+        const rpc = item as { method?: unknown; params?: Record<string, unknown> };
+        if (rpc.method === 'initialize') isInitialize = true;
+        if (rpc.method === 'tools/call' && rpc.params && typeof rpc.params['name'] === 'string') {
+          summaries.push(`tools/call:${rpc.params['name']}(${JSON.stringify(rpc.params['arguments'] ?? {})})`);
+        } else if (typeof rpc.method === 'string') {
+          summaries.push(rpc.method);
+        }
       }
       const resp = await mcp.handleMessage(item as Parameters<EchoMemoryMcpServer['handleMessage']>[0]);
       if (resp !== null) {
@@ -215,6 +231,7 @@ export function createHttpMcpHandler(
 
     // Pure notification batch -> 202 Accepted with empty body per MCP Streamable HTTP spec
     if (responses.length === 0) {
+      log(`POST ${mcpPath} -> ${summaries.join(', ') || 'notification'} [202]`);
       res.statusCode = 202;
       res.end();
       return;
@@ -223,6 +240,7 @@ export function createHttpMcpHandler(
     const finalPayload = Array.isArray(payload) ? responses : responses[0];
 
     if (wantsSseOnly(req)) {
+      log(`POST ${mcpPath} -> ${summaries.join(', ')} [200 SSE]`);
       res.statusCode = 200;
       res.setHeader('Content-Type', 'text/event-stream; charset=utf-8');
       res.setHeader('Cache-Control', 'no-cache');
@@ -231,6 +249,7 @@ export function createHttpMcpHandler(
       return;
     }
 
+    log(`POST ${mcpPath} -> ${summaries.join(', ')} [200 JSON]`);
     sendJson(res, 200, finalPayload);
   };
 }
@@ -251,6 +270,7 @@ export async function startHttpMcpServer(options: HttpMcpOptions = {}): Promise<
     path: mcpPath,
     token: options.token,
     maxBodyBytes: options.maxBodyBytes,
+    logRequests: options.logRequests,
   });
 
   const server = createServer((req, res) => {

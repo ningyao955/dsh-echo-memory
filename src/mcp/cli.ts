@@ -75,6 +75,7 @@ if (args.http) {
     host: args.host,
     port: args.port,
     token: args.token,
+    logRequests: true,
   })
     .then((running) => {
       process.stderr.write(

@@ -22,7 +22,7 @@ const STOP_WORDS = new Set([
  * If a query mentions any term in a group, sibling concepts are added at lower weight.
  */
 const CONCEPT_GROUPS: readonly (readonly string[])[] = [
-  ['名字', '称呼', '叫什么', '怎么称呼', '姓名', '昵称', 'name', 'call', 'nickname', 'title'],
+  ['名字', '称呼', '叫什么', '怎么称呼', '姓名', '昵称', '名唤', '名讳', '尊号', 'name', 'call', 'nickname', 'title'],
   ['偏好', '喜欢', '习惯', '风格', '倾向', 'prefer', 'preference', 'style', 'habit', 'like'],
   ['界面', '外观', '主题', '配色', '毛玻璃', '深色', '浅色', 'ui', 'theme', 'dark', 'light', 'glass'],
   ['语言', '中文', '英文', '简体', '回复', '回答', 'language', 'chinese', 'english', 'reply', 'tone'],
